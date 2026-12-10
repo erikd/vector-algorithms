@@ -120,20 +120,16 @@ instance Lexicographic Word64 where
   index _ _ = 0
   {-# INLINE index #-}
 
+-- | 'Word' and 'Int' use the instance for the fixed-size type of the same
+-- width, so that 32-bit platforms take their bytes from the right places.
 instance Lexicographic Word where
   extent _ = sizeOf (0 :: Word)
   {-# INLINE extent #-}
   size _ = 256
   {-# INLINE size #-}
-  index 0 n = fromIntegral $ (n `shiftR` 56) .&. 255
-  index 1 n = fromIntegral $ (n `shiftR` 48) .&. 255
-  index 2 n = fromIntegral $ (n `shiftR` 40) .&. 255
-  index 3 n = fromIntegral $ (n `shiftR` 32) .&. 255
-  index 4 n = fromIntegral $ (n `shiftR` 24) .&. 255
-  index 5 n = fromIntegral $ (n `shiftR` 16) .&. 255
-  index 6 n = fromIntegral $ (n `shiftR`  8) .&. 255
-  index 7 n = fromIntegral $ n .&. 255
-  index _ _ = 0
+  index i n
+    | finiteBitSize n == 64 = index i (fromIntegral n :: Word64)
+    | otherwise             = index i (fromIntegral n :: Word32)
   {-# INLINE index #-}
 
 instance Lexicographic Int8 where
@@ -187,15 +183,9 @@ instance Lexicographic Int where
   {-# INLINE extent #-}
   size _ = 256
   {-# INLINE size #-}
-  index 0 n = ((n `xor` minBound) `shiftR` 56) .&. 255
-  index 1 n = (n `shiftR` 48) .&. 255
-  index 2 n = (n `shiftR` 40) .&. 255
-  index 3 n = (n `shiftR` 32) .&. 255
-  index 4 n = (n `shiftR` 24) .&. 255
-  index 5 n = (n `shiftR` 16) .&. 255
-  index 6 n = (n `shiftR`  8) .&. 255
-  index 7 n = n .&. 255
-  index _ _ = 0
+  index i n
+    | finiteBitSize n == 64 = index i (fromIntegral n :: Int64)
+    | otherwise             = index i (fromIntegral n :: Int32)
   {-# INLINE index #-}
 
 instance Lexicographic B.ByteString where
