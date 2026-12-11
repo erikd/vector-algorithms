@@ -1,3 +1,7 @@
+## Version 0.9.1.2 (2026-12-11)
+
+- Fix a bug in AmericanFlag for 32 bit systems (thanks Scott Talbert)
+
 ## Version 0.9.1.1 (2026-11-23)
 
 - Bump dependency upper bounds, more tests and CI improvements.
